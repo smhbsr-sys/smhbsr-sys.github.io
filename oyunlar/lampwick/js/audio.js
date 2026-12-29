@@ -1,4 +1,4 @@
-/* Son Fener — ses efektleri ve prosedürel müzik (WebAudio) */
+/* Lampwick — ses efektleri ve prosedürel müzik (WebAudio) */
 (function (TD) {
 const A = TD.A = {sfx: true, music: true};
 let ac = null, master = null, musicBus = null, sfxBus = null, timer = 0, step = 0, nextT = 0, scale = null;

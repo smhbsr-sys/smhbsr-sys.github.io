@@ -1,4 +1,4 @@
-/* Son Fener — canvas çizimi (v4: yumuşak pastel indie stili) */
+/* Lampwick — canvas çizimi (v4: yumuşak pastel indie stili) */
 (function (TD) {
 const R = TD.R = {};
 const COLS = TD.COLS, ROWS = TD.ROWS, PI = Math.PI, TAU = PI * 2;
