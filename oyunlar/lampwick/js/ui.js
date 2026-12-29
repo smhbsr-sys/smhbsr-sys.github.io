@@ -1,6 +1,19 @@
 /* Lampwick — arayüz, menüler, giriş ve döngü (Hafıza Savaşı, 100 bölüm, Türkçe/English) */
 (function (TD) {
 const T = TD.T;
+/* iOS uygulaması (Capacitor): titreşim ve değerlendirme isteği. Tarayıcıda bu eklentiler yoktur, çağrılar sessizce atlanır. */
+const CAP = window.Capacitor, CAPP = (CAP && CAP.Plugins) || {};
+const IS_APP = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+function buzz(k) {
+  if (!IS_APP || !P.set.haptics || !CAPP.Haptics) return;
+  try { if (k === 'win') CAPP.Haptics.notification({type: 'SUCCESS'}); else if (k === 'lose') CAPP.Haptics.notification({type: 'ERROR'}); else CAPP.Haptics.impact({style: k === 'heavy' ? 'HEAVY' : k === 'medium' ? 'MEDIUM' : 'LIGHT'}); } catch (e) {}
+}
+/* değerlendirme isteği: yalnızca 20. bölümden sonra, 2-3 yıldızlı bir boss zaferinin ardından; en fazla 3 kez, 120 günde bir (Apple ayrıca kendi sınırını uygular) */
+function askReview(L, stars) {
+  const r = P.rv; if (!IS_APP || !CAPP.InAppReview || L < 20 || L % 10 !== 0 || stars < 2 || r.n >= 3 || Date.now() - r.last < 120 * 864e5) return;
+  r.n++; r.last = Date.now(); saveP();
+  setTimeout(() => { try { CAPP.InAppReview.requestReview(); } catch (e) {} }, 1500);
+}
 const $ = id => document.getElementById(id);
 const R = TD.R, A = TD.A, N = TD.NLEVELS;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -8,7 +21,7 @@ const FAMCOL = {swarm: '#ff9fc4', armor: '#8fb3c6', wing: '#8a84b8', spirit: '#b
 
 /* ---------- kayıt ---------- */
 const KEY = 'sonfener3';
-const defaults = () => ({v: 3, stars: Array(N).fill(0), miss: Array(N).fill(0), up: {}, seen: {}, set: {sfx: true, music: true, nums: false, shake: true, weather: true, lang: ''}, tut: {}, legacy: 0, best: {streak: 0, masters: 0}});
+const defaults = () => ({v: 3, stars: Array(N).fill(0), miss: Array(N).fill(0), up: {}, seen: {}, set: {sfx: true, music: true, nums: false, shake: true, weather: true, haptics: true, lang: ''}, tut: {}, legacy: 0, best: {streak: 0, masters: 0}, rv: {n: 0, last: 0}});
 let P = defaults();
 function loadP(d) {
   let x = d && d.v === 3 ? d : null;
@@ -25,6 +38,7 @@ function loadP(d) {
     /* Kahraman zorluğu kaldırıldı: kazanılmış taçların özü (taç başına 2) korunur */
     if (Array.isArray(x.crowns)) p.legacy += 2 * x.crowns.reduce((a, b) => a + (+b ? 1 : 0), 0);
     if (x.best) { p.best.streak = +x.best.streak || 0; p.best.masters = +x.best.masters || 0; }
+    if (x.rv) { p.rv.n = +x.rv.n || 0; p.rv.last = +x.rv.last || 0; }
   } else {
     /* eski sürümden geçiş: ayarlar, ansiklopedi ve kazanılmış özler korunur */
     try { const o = JSON.parse(localStorage.getItem('sonfener2') || 'null'); if (o && Array.isArray(o.stars)) { p.legacy = o.stars.reduce((a, b) => a + (+b || 0), 0) + 2 * (o.crowns || []).reduce((a, b) => a + (+b || 0), 0); if (o.set) for (const k in p.set) if (typeof o.set[k] === 'boolean') p.set[k] = o.set[k]; if (o.seen) for (const k in o.seen) if (TD.ENEMIES[k]) p.seen[k] = 1; p.tut.old = 1; } } catch (e) {}
@@ -112,11 +126,11 @@ function brief(L) {
   draw();
 }
 function settings(inGame) {
-  const rows = [['sfx', T('Ses efektleri', 'Sound effects')], ['music', T('Müzik', 'Music')], ['nums', T('Hasar sayıları', 'Damage numbers')], ['shake', T('Ekran sarsıntısı', 'Screen shake')], ['weather', T('Hava efektleri', 'Weather effects')]];
+  const rows = [['sfx', T('Ses efektleri', 'Sound effects')], ...(IS_APP ? [['haptics', T('Titreşim', 'Haptics')]] : []), ['music', T('Müzik', 'Music')], ['nums', T('Hasar sayıları', 'Damage numbers')], ['shake', T('Ekran sarsıntısı', 'Screen shake')], ['weather', T('Hava efektleri', 'Weather effects')]];
   let arm = false;
   const draw = () => showOv(`<h2>${T('Ayarlar', 'Settings')}</h2>${inGame ? '' : `<div class="seg" role="group" aria-label="Dil / Language"><button data-a="lang" data-l="tr" class="${TD.lang === 'tr' ? 'on' : ''}">Türkçe</button><button data-a="lang" data-l="en" class="${TD.lang === 'en' ? 'on' : ''}">English</button></div>`}<div style="margin:10px 0">${rows.map(([k, n]) => `<label class="tog"><span>${n}</span><input type="checkbox" id="set-${k}" data-k="${k}" ${P.set[k] ? 'checked' : ''}></label>`).join('')}</div>
     ${inGame ? '' : `<button data-a="reset" style="background:${arm ? 'var(--rose)' : 'var(--card2)'}">${arm ? T('Emin misin? Tüm ilerleme silinir', 'Are you sure? All progress will be erased') : T('İlerlemeyi sıfırla', 'Reset progress')}</button>`}
-    <button class="pri" data-a="close">${inGame ? T('Geri', 'Back') : T('Kapat', 'Close')}</button>`);
+    <button class="pri" data-a="close">${inGame ? T('Geri', 'Back') : T('Kapat', 'Close')}</button><p class="small" style="opacity:.6;margin-top:10px">Lampwick ${TD.VERSION}</p>`);
   ovHandler = (a, el) => {
     if (a === 'toggle') { const k = el.dataset.k; P.set[k] = el.checked; saveP(); if (k === 'sfx') A.setSfx(el.checked); if (k === 'music') { A.setMusic(el.checked); if (el.checked) { if (G) A.startMusic(G.S.bi); else A.menuMusic(); } else A.stopMusic(); } if (k === 'nums' && G) G.S.nums = el.checked; }
     else if (a === 'reset') { if (!arm) { arm = true; draw(); } else { const s = P.set; P = defaults(); P.set = s; saveP(); hideOv(); renderTitle(); } }
@@ -182,6 +196,10 @@ $('tabT').addEventListener('click', () => { codexTab = 't'; renderCodex(); });
 const stage = $('stage'), cv = $('cv');
 R.init(cv);
 const ro = new ResizeObserver(() => { const r = stage.getBoundingClientRect(); R.resize(r.width, r.height); });
+/* telefon yatay tutulunca oyun duraklar; uyarı ekranı CSS ile gelir */
+const landQ = window.matchMedia('(orientation:landscape) and (max-height:520px)');
+const onLand = () => { if (landQ.matches && G && !G.paused && !G.S.over) pauseMenu(); };
+if (landQ.addEventListener) landQ.addEventListener('change', onLand); else if (landQ.addListener) landQ.addListener(onLand);
 ro.observe(stage);
 
 function startLevel(L) {
@@ -399,7 +417,7 @@ const elName = e => TD.ELEMENTS[e].name;
 function handleEvents() {
   const S = G.S;
   for (const e of S.events) {
-    if (e.k === 'sfx') A.play(e.n);
+    if (e.k === 'sfx') { A.play(e.n); if (e.n === 'bossdie') buzz('heavy'); else if (e.n === 'leak') buzz('medium'); else if (e.n === 'build') buzz('light'); }
     else if (e.k === 'banner') banner(e.s);
     else if (e.k === 'toast') toast(e.s, 4500);
     else if (e.k === 'seen') { if (!P.seen[e.type]) { P.seen[e.type] = 1; saveP(); const d = TD.ENEMIES[e.type]; if (!d.minion && d.info && S.L > 1) toast(T('Yeni düşman: ', 'New enemy: ') + d.name + ' (' + TD.FAMILIES[d.fam].name + '). ' + d.info, 5500); } }
@@ -433,7 +451,7 @@ function onEnd(win) {
     if (stars > P.stars[L - 1]) P.stars[L - 1] = stars;
     const missOk = S.missionOk; if (missOk) P.miss[L - 1] = 1;
     P.best.streak = Math.max(P.best.streak, st.bestStreak); P.best.masters = Math.max(P.best.masters, masters);
-    saveP(); const gain = essEarned() - before;
+    saveP(); const gain = essEarned() - before; buzz('win'); askReview(L, stars);
     A.play('win');
     const fin = L === N;
     setTimeout(() => {
@@ -445,7 +463,7 @@ function onEnd(win) {
       ovHandler = a => { if (a === 'next') brief(Math.min(N, L + 1)); else if (a === 'retry') brief(L); else if (a === 'map') go('map'); else if (a === 'upg') go('upg'); };
     }, 900);
   } else {
-    A.play('lose');
+    A.play('lose'); buzz('lose');
     setTimeout(() => {
       showOv(`<h2>${T('Fener söndü', 'The lantern went out')}</h2><div class="sub">${T('Bölüm ' + L + ' · ' + S.wave + '. dalga', 'Level ' + L + ' · wave ' + S.wave)}</div><p>${tipFor(S, maxA)}</p>${kv}<button class="pri" data-a="retry">${T('Tekrar dene', 'Try again')}</button>${essFree() > 0 ? `<button data-a="upg">${T('Gelişim Ağacı (' + essFree() + ' öz)', 'Upgrade Tree (' + essFree() + ' essence)')}</button>` : ''}<button data-a="map">${T('Bölümler', 'Levels')}</button>`);
       ovHandler = a => { if (a === 'retry') startLevel(L); else if (a === 'map') go('map'); else if (a === 'upg') go('upg'); };

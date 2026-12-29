@@ -738,14 +738,15 @@ R.draw = function (S, ui, dt) {
   if (sel && sel.cell) {
     const pv = ui.preview;
     const hill = S.hill && S.hill.has(sel.cell.c + ',' + sel.cell.r);
-    if (pv) ring(X(sel.cell.c + .5), Y(sel.cell.r + .5), TD.TOWERS[pv].lv[0].rng * CS * (hill ? 1.15 : 1));
+    if (pv) ring(X(sel.cell.c + .5), Y(sel.cell.r + .5), TD.TOWERS[pv].lv[0].rng * CS * TD.rangeMul(S, hill));
     ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.strokeStyle = '#4fb89a'; ctx.lineWidth = 2.5; rr(ctx, X(sel.cell.c) + 3, Y(sel.cell.r) + 3, CS - 6, CS - 6, 10); ctx.fill(); ctx.stroke();
     if (pv) { ctx.globalAlpha = .75; drawTowerAt(ctx, pv, 0, null, X(sel.cell.c + .5), Y(sel.cell.r + .5), CS, {t: S.t}, S.bi); ctx.globalAlpha = 1; }
   }
   if (sel && sel.tower) {
     const t = sel.tower, st = ui.previewBr != null ? TD.TOWERS[t.type].br[ui.previewBr] : TD.stats(t);
-    ring(X(t.x), Y(t.y), st.rng * CS * (t.hill ? 1.15 : 1));
-    if (TD.kindOf(t) === 'support') for (const o of S.towers) if (o !== t && (o.x - t.x) ** 2 + (o.y - t.y) ** 2 <= st.rng * st.rng + .01) { ctx.strokeStyle = '#4fb89a'; ctx.lineWidth = 2.5; rr(ctx, X(o.c) + 3, Y(o.r) + 3, CS - 6, CS - 6, 10); ctx.stroke(); }
+    const rgv = st.rng * TD.rangeMul(S, t.hill);
+    ring(X(t.x), Y(t.y), rgv * CS);
+    if (TD.kindOf(t) === 'support') for (const o of S.towers) if (o !== t && (o.x - t.x) ** 2 + (o.y - t.y) ** 2 <= rgv * rgv + .01) { ctx.strokeStyle = '#4fb89a'; ctx.lineWidth = 2.5; rr(ctx, X(o.c) + 3, Y(o.r) + 3, CS - 6, CS - 6, 10); ctx.stroke(); }
   }
   if (ui.hint && !(sel && sel.cell)) { const k = .5 + .5 * Math.sin(performance.now() / 180); ctx.fillStyle = rgba('#ffffff', .3 + .25 * k); ctx.strokeStyle = rgba('#4fb89a', .6 + .4 * k); ctx.lineWidth = 3; rr(ctx, X(ui.hint.c) + 2 - k * 3, Y(ui.hint.r) + 2 - k * 3, CS - 4 + k * 6, CS - 4 + k * 6, 12); ctx.fill(); ctx.stroke(); }
   if (sel && sel.obstacle) { const o = sel.obstacle; ctx.strokeStyle = '#e8a93a'; ctx.lineWidth = 2.5; rr(ctx, X(o.c) + 3, Y(o.r) + 3, CS - 6, CS - 6, 10); ctx.stroke(); }
@@ -761,7 +762,7 @@ R.draw = function (S, ui, dt) {
       const t = o, bt = t.buildT > 0 ? Math.max(0, 1 - t.buildT / .45) : 1;
       if (bt < 1) { const sq = Math.sin(bt * PI) * .25; ctx.save(); ctx.translate(X(t.x), Y(t.y) + CS * .3); ctx.scale(1 + sq * .5, (.2 + .8 * bt) * (1 + sq)); ctx.translate(-X(t.x), -Y(t.y) - CS * .3); drawTower(S, t, Q); ctx.restore(); if (Math.random() < .5) S.fx.push({k: 'dust', x: t.x + (Math.random() - .5) * .7, y: t.y + .3, life: .5, max: .5}); }
       else drawTower(S, t, Q);
-      if (t.disabled > 0) { ctx.fillStyle = t.iced > 0 ? 'rgba(214,240,252,.65)' : 'rgba(150,140,170,.5)'; rr(ctx, X(t.c) + 3, Y(t.r) + 3, CS - 6, CS - 6, 12); ctx.fill(); if (t.iced > 0) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = INK; ctx.font = `700 ${Math.round(CS * .26)}px Fredoka,sans-serif`; ctx.textAlign = 'center'; ctx.fillText('z z', X(t.x), Y(t.y) - CS * .1 - Math.sin(S.t * 3) * 2); } }
+      if (t.disabled > 0) { ctx.fillStyle = t.iced > 0 ? 'rgba(214,240,252,.65)' : 'rgba(150,140,170,.5)'; rr(ctx, X(t.c) + 3, Y(t.r) + 3, CS - 6, CS - 6, 12); ctx.fill(); if (t.iced > 0) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = INK; ctx.font = `700 ${Math.round(CS * .26)}px Fredoka,Nunito,sans-serif`; ctx.textAlign = 'center'; ctx.fillText('z z', X(t.x), Y(t.y) - CS * .1 - Math.sin(S.t * 3) * 2); } }
       if (t.mem && TD.bestMem) { const bm = TD.bestMem(t); if (bm.tier > 0) { const bx = X(t.c) + CS * .17, by = Y(t.r) + CS * .2, br = CS * .12; if (bm.tier >= 3) { ctx.fillStyle = '#ffd36e'; circ(ctx, bx, by, br + 2.5); ctx.fill(); } ctx.fillStyle = FAMC[bm.fam]; circ(ctx, bx, by, br); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.font = `700 ${Math.round(CS * .17)}px Fredoka,Nunito,sans-serif`; ctx.textAlign = 'center'; ctx.fillText(bm.tier, bx, by + CS * .06); } }
       if (t.buff > 1 && TD.kindOf(t) !== 'support') { ctx.fillStyle = '#7fdcc0'; circ(ctx, X(t.c) + CS * .84, Y(t.r) + CS * .18, CS * .07); ctx.fill(); ctx.fillStyle = '#ffffff'; circ(ctx, X(t.c) + CS * .83, Y(t.r) + CS * .17, CS * .025); ctx.fill(); }
     } else if (k === 2) drawEnemy(S, o, Q);

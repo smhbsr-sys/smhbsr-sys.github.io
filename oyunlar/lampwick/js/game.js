@@ -46,7 +46,10 @@ TD.refund = (S, t) => Math.floor(t.spent * (.7 + .05 * upR(S, 'sell')));
 TD.stats = t => { const D = TD.TOWERS[t.type]; return t.br != null ? D.br[t.br] : D.lv[t.lv]; };
 TD.kindOf = t => TD.stats(t).kind || TD.TOWERS[t.type].kind;
 TD.spellCd = (S, k) => TD.SPELLS[k].cd * (1 - .08 * upR(S, 'spell'));
-TD.rangeOf = (S, t) => TD.stats(t).rng * (has(S, 'fog') ? .9 : 1) * (t.hill ? 1.15 : 1);
+/* menzil çarpanı tek yerde: saldırı, Totem alanı, görünmezleri açığa çıkarma ve ekrandaki halkalar aynı değeri kullanır */
+TD.FOG_RANGE = .93; TD.HILL_RANGE = 1.15;
+TD.rangeMul = (S, hill) => (has(S, 'fog') ? TD.FOG_RANGE : 1) * (hill ? TD.HILL_RANGE : 1);
+TD.rangeOf = (S, t) => TD.stats(t).rng * TD.rangeMul(S, t.hill);
 TD.allowed = (S, type) => S.L >= TD.TOWERS[type].unlock && (!S.arsenal || S.arsenal.includes(type));
 TD.worldOf = L => Math.floor((L - 1) / TD.PER_WORLD);
 
@@ -65,10 +68,12 @@ TD.genWaves = function (L) {
   const pool = Object.keys(TD.ENEMIES).filter(k => TD.ENEMIES[k].from <= L && !TD.ENEMIES[k].boss && !TD.ENEMIES[k].minion);
   const fresh = pool.filter(k => TD.ENEMIES[k].from === L || TD.ENEMIES[k].from === L - 1);
   const plen = lv.paths.map(wp => { let t = 0; for (let i = 0; i < wp.length - 1; i++) t += Math.abs(wp[i + 1][0] - wp[i][0]) + Math.abs(wp[i + 1][1] - wp[i][1]); return t; });
+  /* çok girişli bölümde savunma bölünür: düşman bütçesi giriş başına %12 azalır, 40. bölümden sonra bu indirim %22'ye kadar çıkar */
+  const mpCut = .12 + .1 * Math.min(1, Math.max(0, (L - 40) / 50));
   const longest = Math.max(...plen), okPaths = plen.map((l, i) => l >= longest * .75 ? i : -1).filter(i => i >= 0);
   const waves = [];
   for (let w = 0; w < n; w++) {
-    let B = (6 + L * .34) * (1 + w * .32) * (1 - .12 * (np - 1));
+    let B = (6 + L * .34) * (1 + w * .32) * (1 - mpCut * (np - 1));
     const groups = []; let delay = 0;
     const ng = w < 2 ? (w === 1 && fresh.length ? 2 : 1) : 1 + Math.floor(r() * Math.min(3, 1 + w / 3));
     for (let g = 0; g < ng; g++) {
@@ -107,7 +112,7 @@ TD.newGame = function (L, o) {
   const S = {
     L, bi: TD.worldOf(L), up, mods, paths, pathCells, mission: lv.mission,
     towers: [], enemies: [], shots: [], fx: [], texts: [], zones: [], pending: [], events: [], obstacles: [],
-    gold: Math.round((200 + (L - 1) * 8) * (mods.includes('scarce') ? 1.6 : 1) * (mods.includes('arsenal') ? 1.2 : 1) * (mods.includes('veteran') ? 1.15 : 1)) + 30 * upR({up}, 'gold'),
+    gold: Math.round((200 + (L - 1) * 8) * (mods.includes('scarce') ? 1.6 : 1) * (mods.includes('arsenal') ? 1.3 : 1) * (mods.includes('veteran') ? 1.15 : 1) * (1 + .15 * Math.min(1, Math.max(0, (L - 40) / 40)) * (lv.paths.length - 1))) + 30 * upR({up}, 'gold'),
     lives: 20 + 2 * (up.lives || 0), maxLives: 0,
     waves: TD.genWaves(L), wave: 0, groups: [], countdown: -1, t: 0, over: false, win: false,
     spells: {meteor: {cd: 0}, freeze: {cd: 0}, forget: {cd: 0}}, hero: null,
@@ -122,7 +127,8 @@ TD.newGame = function (L, o) {
   for (const e of TD.ELEM_ORDER) { S.adapt[e] = 0; S.wdmg[e] = 0; }
   if (S.adaptOn && has(S, 'veteran')) { const els = TD.ELEM_ORDER.filter(e => TD.TOWERS[Object.keys(TD.ELEM_OF).find(k => TD.ELEM_OF[k] === e)].unlock <= L); for (let i = 0; i < 2 && els.length; i++) S.adapt[els.splice(Math.floor(R() * els.length), 1)[0]] = 1; }
   if (has(S, 'arsenal')) {
-    const av = TD.TOWER_ORDER.filter(k => TD.TOWERS[k].unlock <= L), pick = [];
+    /* yalnızca saldırı kuleleri: hasar vermeyen Totem dört hakkın birini harcamasın */
+    const av = TD.TOWER_ORDER.filter(k => TD.TOWERS[k].unlock <= L && TD.TOWERS[k].kind !== 'support'), pick = [];
     pick.push(R() < .5 ? 'thorn' : 'storm');
     while (pick.length < 4 && pick.length < av.length) { const k = av[Math.floor(R() * av.length)]; if (!pick.includes(k)) pick.push(k); }
     S.arsenal = pick;
@@ -561,11 +567,11 @@ TD.step = function (S, dt) {
   /* destek, görünürlük, hafıza hızı */
   const tot = S.towers.filter(t => TD.kindOf(t) === 'support' && t.buildT <= 0 && !(t.disabled > 0));
   for (const t of S.towers) { t.buff = 1; t.haste = 1; t.memBoost = 1; }
-  for (const s of tot) { const st = TD.stats(s), r2 = st.rng * st.rng + .01; for (const t of S.towers) if (t !== s && d2(t, s) <= r2) { t.buff = Math.max(t.buff, 1 + st.buff); t.memBoost = 1.5; if (st.haste) t.haste = Math.max(t.haste, 1 + st.haste); } }
+  for (const s of tot) { const st = TD.stats(s), rs = TD.rangeOf(S, s), r2 = rs * rs + .01; for (const t of S.towers) if (t !== s && d2(t, s) <= r2) { t.buff = Math.max(t.buff, 1 + st.buff); t.memBoost = 1.5; if (st.haste) t.haste = Math.max(t.haste, 1 + st.haste); } }
   const seers = S.towers.filter(t => TD.tierOf(t, 'spirit') >= 2);
   for (const e of S.enemies) {
     if (!e.d.stealth) continue;
-    e.revealed = e.revealT > 0 || (S.hero && S.hero.dead <= 0 && d2(e, S.hero) < 2.25) || tot.some(t => d2(t, e) <= TD.stats(t).rng ** 2) || seers.some(t => d2(t, e) <= TD.rangeOf(S, t) ** 2);
+    e.revealed = e.revealT > 0 || (S.hero && S.hero.dead <= 0 && d2(e, S.hero) < 2.25) || tot.some(t => d2(t, e) <= TD.rangeOf(S, t) ** 2) || seers.some(t => d2(t, e) <= TD.rangeOf(S, t) ** 2);
   }
   for (const e of S.enemies) if (!e.dead) enemyStep(S, e, dt);
   if (S.hero) heroStep(S, S.hero, dt);
