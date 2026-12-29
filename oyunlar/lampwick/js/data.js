@@ -1,4 +1,4 @@
-/* Son Fener — oyun verileri */
+/* Lampwick — oyun verileri (İngilizce karşılıklar js/i18n.js içinde) */
 var TD = (typeof window !== 'undefined' ? (window.TD = window.TD || {}) : (globalThis.TD = globalThis.TD || {}));
 (function (TD) {
 TD.COLS = 9; TD.ROWS = 15;
@@ -292,8 +292,8 @@ TD.LEVELS = [];
       paths = res;
     }
     const pool = TD.NAMES_USED || (TD.NAMES_USED = new Set());
-    let name; for (let t = 0; t < 50; t++) { const n = NAMES[w][0][Math.floor(R() * 12)] + ' ' + NAMES[w][1][Math.floor(R() * 12)]; if (!pool.has(n)) { name = n; break; } }
-    if (!name) name = NAMES[w][0][k % 12] + ' ' + NAMES[w][1][(k * 5) % 12] + ' ' + k; pool.add(name);
+    let name, nk; for (let t = 0; t < 50; t++) { const i = Math.floor(R() * 12), j = Math.floor(R() * 12), n = NAMES[w][0][i] + ' ' + NAMES[w][1][j]; if (!pool.has(n)) { name = n; nk = [i, j]; break; } }
+    if (!name) { nk = [k % 12, (k * 5) % 12, k]; name = NAMES[w][0][nk[0]] + ' ' + NAMES[w][1][nk[1]] + ' ' + k; } pool.add(name);
     if (L % 20 === 0) name = ['Kök Devi\'nin İni', 'Solucan Çukuru', 'Buz Anası\'nın Tahtı', 'Magma Lordu\'nun Kalbi', 'Son Fener'][w];
     if (L % 20 === 10) name = ['Kök Kapısı', 'Kum Fırtınası', 'Buz Kulesi', 'Kor Kapısı', 'Gölge Kapısı'][w];
     /* kurallar */
@@ -305,8 +305,9 @@ TD.LEVELS = [];
     const ms = Object.keys(TD.MISSIONS).filter(m => TD.MISSIONS[m].from <= L);
     const mission = L >= TD.UNLOCK.mission ? ms[Math.floor(R() * ms.length)] : null;
     const terrain = makeTerrain(L, paths, TD.rng(L * 3301 + 7));
-    TD.LEVELS.push({name, paths, mods, mission, w, k, seed: Math.floor(R() * 1e9), terrain});
+    TD.LEVELS.push({name, nk, paths, mods, mission, w, k, seed: Math.floor(R() * 1e9), terrain});
   }
 })();
+if (TD.applyLang) TD.applyLang();
 
 })(TD);

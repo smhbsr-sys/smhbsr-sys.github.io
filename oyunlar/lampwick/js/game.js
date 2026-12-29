@@ -1,6 +1,7 @@
-/* Son Fener — oyun simülasyonu (DOM kullanmaz, Node'da da çalışır)
+/* Lampwick — oyun simülasyonu (DOM kullanmaz, Node'da da çalışır)
    v5: Hafıza Savaşı — kuleler öldürdüklerinden öğrenir, Gölge en çok kullanılan elemente uyum sağlar. */
 (function (TD) {
+const T = TD.T || (a => a);
 const COLS = TD.COLS, ROWS = TD.ROWS;
 const rng = TD.rng;
 const d2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
@@ -154,7 +155,7 @@ function heroLevel(S, h) { const k = Math.pow(1.12, h.lv - 1) * heroMul(S) * (1 
 function heroXp(S, n) {
   const h = S.hero; if (!h || h.dead > 0 || h.lv >= 10) return;
   h.xp += n;
-  while (h.lv < 10 && h.xp >= TD.HERO_XP[h.lv]) { h.lv++; const old = h.max; heroLevel(S, h); h.hp += h.max - old; text(S, h.x, h.y - .6, 'Seviye ' + h.lv, '#3ff0c8', 1.4); burst(S, h.x, h.y, '#3ff0c8', 16); ev(S, 'sfx', {n: 'up'}); }
+  while (h.lv < 10 && h.xp >= TD.HERO_XP[h.lv]) { h.lv++; const old = h.max; heroLevel(S, h); h.hp += h.max - old; text(S, h.x, h.y - .6, T('Seviye ', 'Level ') + h.lv, '#3ff0c8', 1.4); burst(S, h.x, h.y, '#3ff0c8', 16); ev(S, 'sfx', {n: 'up'}); }
 }
 function release(h) { for (const e of h.blocking) e.blockedBy = null; h.blocking.length = 0; }
 TD.heroMove = function (S, x, y) { const h = S.hero; if (!h || h.dead > 0) return; h.tx = Math.max(.3, Math.min(COLS - .3, x)); h.ty = Math.max(.3, Math.min(ROWS - .3, y)); release(h); h.moving = true; ev(S, 'sfx', {n: 'step'}); };
@@ -178,7 +179,7 @@ function heroStep(S, h, dt) {
     if (!tg) { let bd = TD.HERO.rng * TD.HERO.rng; for (const e of S.enemies) { if (e.dead || e.burrowed || e.inv) continue; const dd = d2(e, h); if (dd < bd) { bd = dd; tg = e; } } }
     if (tg) { h.cd = 1 / TD.HERO.rate; h.swing = 1; h.face = tg.x < h.x ? -1 : 1; S.shots.push({k: 'orb', x: h.x, y: h.y - .35, tg, tx: tg.x, ty: tg.y, sp: 8, dmg: h.dmg, src: null}); }
   }
-  if (h.hp <= 0) { h.dead = TD.HERO.respawn; release(h); burst(S, h.x, h.y, '#eafffa', 26); ev(S, 'sfx', {n: 'leak'}); ev(S, 'toast', {s: TD.HERO.name + ' düştü. ' + TD.HERO.respawn + ' saniye sonra fenerden yeniden doğacak.'}); }
+  if (h.hp <= 0) { h.dead = TD.HERO.respawn; release(h); burst(S, h.x, h.y, '#eafffa', 26); ev(S, 'sfx', {n: 'leak'}); ev(S, 'toast', {s: T(TD.HERO.name + ' düştü. ' + TD.HERO.respawn + ' saniye sonra fenerden yeniden doğacak.', TD.HERO.name + ' fell. Back from the lantern in ' + TD.HERO.respawn + ' seconds.')}); }
 }
 
 /* ---------- düşmanlar ---------- */
@@ -256,7 +257,7 @@ function kill(S, e, src) {
   if (e.d.split) for (let i = 0; i < 3; i++) mkEnemy(S, 'mini', e.path, S.wave, Math.max(0, e.dist - i * .22));
   if (e.poison && e.poison.spread) { for (const o of S.enemies) if (!o.dead && o !== e && d2(o, e) < 1.44) o.poison = {dps: e.poison.dps, t: e.poison.t0 || 4, t0: e.poison.t0, spread: true, src: e.poison.src}; S.fx.push({k: 'ring', x: e.x, y: e.y, r: 1.2, life: .45, max: .45, col: '#b4e04a'}); }
   if (e.d.douse && !(e.silenceT > 0)) { for (const t of S.towers) if (d2(t, e) < 1.44) t.disabled = 3; S.fx.push({k: 'ring', x: e.x, y: e.y, r: 1.2, life: .5, max: .5, col: '#1a1a24', w: 6}); ev(S, 'sfx', {n: 'douse'}); }
-  if (e.d.boss) { S.shake = .7; S.fx.push({k: 'ring', x: e.x, y: e.y, r: 3, life: .9, max: .9, col: '#ffd25e', w: 6}); ev(S, 'sfx', {n: 'bossdie'}); ev(S, 'banner', {s: e.d.name + ' yenildi!'}); }
+  if (e.d.boss) { S.shake = .7; S.fx.push({k: 'ring', x: e.x, y: e.y, r: 3, life: .9, max: .9, col: '#ffd25e', w: 6}); ev(S, 'sfx', {n: 'bossdie'}); ev(S, 'banner', {s: T(e.d.name + ' yenildi!', e.d.name + ' defeated!')}); }
   else ev(S, 'sfx', {n: 'pop'});
 }
 function moveEnemy(S, e, dt) {
@@ -271,7 +272,7 @@ function leak(S, e) {
   S.lives = Math.max(0, S.lives - e.d.lives); S.stats.leaked += e.d.lives; S.shake = .35; S.waveLeaks++;
   if (S.streak > 0) { ev(S, 'streakLost', {n: S.streak}); S.streak = 0; }
   ev(S, 'sfx', {n: 'leak'}); ev(S, 'leak', {n: e.d.lives});
-  if (!S.lastStand && S.lives > 0 && S.lives <= S.maxLives * .25) { S.lastStand = true; ev(S, 'banner', {s: 'Son Direniş!'}); ev(S, 'toast', {s: 'Fener titriyor: kuleler %15 daha güçlü vuruyor.'}); }
+  if (!S.lastStand && S.lives > 0 && S.lives <= S.maxLives * .25) { S.lastStand = true; ev(S, 'banner', {s: T('Son Direniş!', 'Last Stand!')}); ev(S, 'toast', {s: T('Fener titriyor: kuleler %15 daha güçlü vuruyor.', 'The lantern flickers: towers hit 15% harder.')}); }
 }
 const nearestTowers = (S, e, n) => S.towers.slice().sort((a, b) => d2(a, e) - d2(b, e)).slice(0, n);
 function bossAbility(S, e) {
@@ -283,7 +284,7 @@ function bossAbility(S, e) {
   else if (b === 'magma') {
     e.abT = 3; const h = S.hero; if (h && h.dead <= 0 && d2(h, e) < 2.56) { h.hp -= 30; h.hitT = .15; }
     S.zones.push({k: 'fire', x: e.x, y: e.y, r: .7, dps: 25, t: 4, max: 4, hostile: true});
-    if (!e.enraged && e.hp < e.max * .5) { e.enraged = true; for (let i = 0; i < 6; i++) mkEnemy(S, 'runner', e.path, S.wave, Math.max(0, e.dist - .4 - i * .25)); ev(S, 'banner', {s: 'Magma Lordu öfkelendi!'}); ev(S, 'sfx', {n: 'roar'}); }
+    if (!e.enraged && e.hp < e.max * .5) { e.enraged = true; for (let i = 0; i < 6; i++) mkEnemy(S, 'runner', e.path, S.wave, Math.max(0, e.dist - .4 - i * .25)); ev(S, 'banner', {s: T('Magma Lordu öfkelendi!', 'The Magma Lord is enraged!')}); ev(S, 'sfx', {n: 'roar'}); }
   } else if (b === 'shadow') {
     e.abT = 12;
     if (e.dist + 2 < e.path.len - 3) { const q = pointAt(e.path, e.dist + 2); S.fx.push({k: 'puff', x: e.x, y: e.y, r: e.d.r * 1.5, life: .5, max: .5, col: '#6a3fb5'}); e.blockedBy = null; e.seg = q.seg; e.sd = q.sd; e.dist += 2; e.x = q.x; e.y = q.y; S.fx.push({k: 'puff', x: e.x, y: e.y, r: e.d.r * 1.5, life: .5, max: .5, col: '#6a3fb5'}); ev(S, 'sfx', {n: 'warp'}); }
@@ -309,7 +310,7 @@ function enemyStep(S, e, dt) {
   }
   if (e.d.boss === 'shadow') {
     const th = e.phase === 0 ? .66 : e.phase === 1 ? .33 : -1;
-    if (e.hp < e.max * th) { e.phase++; e.inv = true; e.invT = 4; for (let i = 0; i < 6; i++) mkEnemy(S, 'shade', e.path, S.wave, Math.max(0, e.dist - .3 - i * .3)); ev(S, 'banner', {s: 'Gölge Kral perdeye büründü!'}); ev(S, 'sfx', {n: 'roar'}); }
+    if (e.hp < e.max * th) { e.phase++; e.inv = true; e.invT = 4; for (let i = 0; i < 6; i++) mkEnemy(S, 'shade', e.path, S.wave, Math.max(0, e.dist - .3 - i * .3)); ev(S, 'banner', {s: T('Gölge Kral perdeye büründü!', 'The Shadow King is veiled!')}); ev(S, 'sfx', {n: 'roar'}); }
   }
   const h = S.hero;
   if (h && h.dead <= 0 && !h.moving && !e.d.fly && !e.burrowed && !e.blockedBy && h.blocking.length < TD.HERO.block && d2(e, h) < .3) { e.blockedBy = h; h.blocking.push(e); e.atkT = .5; }
@@ -462,7 +463,7 @@ TD.sell = function (S, t) {
   if (heir && TD.FAM_ORDER.some(f => t.mem[f] > 0)) {
     for (const f of TD.FAM_ORDER) heir.mem[f] += t.mem[f] * share;
     S.fx.push({k: 'beamfx', x1: t.x, y1: t.y, x2: heir.x, y2: heir.y, life: .6, max: .6, col: '#d4c4ff'});
-    text(S, heir.x, heir.y - .6, 'Miras', '#c9b4ff', 1.2);
+    text(S, heir.x, heir.y - .6, T('Miras', 'Legacy'), '#c9b4ff', 1.2);
   }
   return v;
 };
@@ -493,7 +494,7 @@ function launchWave(S) {
 TD.callWave = function (S) {
   if (S.over) return false;
   if (S.wave === 0) { launchWave(S); return true; }
-  if (S.countdown > 0) { const b = Math.ceil(S.countdown) * 2; S.gold += b; text(S, COLS / 2, 1.2, 'Erken çağrı +' + b, '#ffd25e', 1.4); launchWave(S); return true; }
+  if (S.countdown > 0) { const b = Math.ceil(S.countdown) * 2; S.gold += b; text(S, COLS / 2, 1.2, T('Erken çağrı +', 'Early call +') + b, '#ffd25e', 1.4); launchWave(S); return true; }
   return false;
 };
 TD.forgetReady = S => S.L >= TD.SPELLS.forget.unlock && S.adaptOn && S.spells.forget.cd <= 0 && TD.ELEM_ORDER.some(e => S.adapt[e] > 0);
@@ -540,7 +541,7 @@ TD.missionDone = function (S) {
   if (m === 'nospell') return S.stats.spells === 0;
   return false;
 };
-TD.missionText = (L, m) => m === 'lean' ? 'En fazla ' + TD.leanLimit(L) + ' kule kurarak kazan.' : TD.MISSIONS[m].desc;
+TD.missionText = (L, m) => m === 'lean' ? T('En fazla ' + TD.leanLimit(L) + ' kule kurarak kazan.', 'Win with at most ' + TD.leanLimit(L) + ' towers.') : TD.MISSIONS[m].desc;
 
 /* ---------- ana adım ---------- */
 TD.step = function (S, dt) {
@@ -552,7 +553,7 @@ TD.step = function (S, dt) {
   S.pending = S.pending.filter(p => !p.done);
   for (const g of S.groups) {
     g.timer -= dt;
-    while (g.timer <= 0 && g.left > 0) { const p = g.path === -1 ? S.paths[S.pc++ % S.paths.length] : S.paths[g.path % S.paths.length]; const e = mkEnemy(S, g.type, p, g.w, 0, g.mid); if (e.d.boss) ev(S, 'banner', {s: e.d.name + ' geldi!'}); g.left--; g.timer += g.iv; }
+    while (g.timer <= 0 && g.left > 0) { const p = g.path === -1 ? S.paths[S.pc++ % S.paths.length] : S.paths[g.path % S.paths.length]; const e = mkEnemy(S, g.type, p, g.w, 0, g.mid); if (e.d.boss) ev(S, 'banner', {s: T(e.d.name + ' geldi!', e.d.name + ' approaches!')}); g.left--; g.timer += g.iv; }
   }
   S.groups = S.groups.filter(g => g.left > 0);
   if (S.wave > 0 && S.wave < S.waves.length && !S.groups.length && S.countdown < 0) S.countdown = 15;
