@@ -10,9 +10,17 @@
 <meta name="theme-color" content="#f6efe7">
 <title>Lampwick</title>
 <meta name="claude:search" content="Lampwick is a mobile tower defense game in Turkish and English with 100 levels across five worlds and a Memory War mechanic: towers learn from the enemy families they kill while the Shadow adapts to the elements you rely on.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
+/* Yazı tipleri oyunla birlikte gelir (fonts/, OFL) — internet gerekmez. Fredoka'da ğ, ş, İ yok; bu harfler Nunito'dan gelir. */
+@font-face{font-family:Fredoka;font-style:normal;font-display:swap;font-weight:500;src:url(fonts/fredoka-latin-500-normal.woff2) format('woff2');unicode-range:U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212}
+@font-face{font-family:Fredoka;font-style:normal;font-display:swap;font-weight:600;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2');unicode-range:U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212}
+@font-face{font-family:Fredoka;font-style:normal;font-display:swap;font-weight:700;src:url(fonts/fredoka-latin-700-normal.woff2) format('woff2');unicode-range:U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212}
+@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:600;src:url(fonts/nunito-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20, U+A0, U+100-130, U+132, U+134-151, U+154-17E, U+181, U+18A, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1B3-1B4, U+1C4-1CE, U+1D4, U+1E5-1E7, U+1E9-1EB, U+1EF, U+1FA-21B, U+21F, U+226-228, U+22A-22D, U+230-233, U+237, U+253, U+257, U+259, U+292, U+2B9-2BA, U+2BC, U+2BE-2BF, U+2C7-2CC, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E08-1E09, U+1E0C-1E0F, U+1E14-1E17, U+1E1C-1E1D, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E2E-1E2F, U+1E36-1E37, U+1E3A-1E3B, U+1E42-1E49, U+1E4C-1E53, U+1E5A-1E5B, U+1E5E-1E69, U+1E6C-1E6F, U+1E78-1E7B, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A3-20A4, U+20A6-20A7, U+20A9, U+20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20BD, U+2113}
+@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:600;src:url(fonts/nunito-latin-600-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215}
+@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:700;src:url(fonts/nunito-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20, U+A0, U+100-130, U+132, U+134-151, U+154-17E, U+181, U+18A, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1B3-1B4, U+1C4-1CE, U+1D4, U+1E5-1E7, U+1E9-1EB, U+1EF, U+1FA-21B, U+21F, U+226-228, U+22A-22D, U+230-233, U+237, U+253, U+257, U+259, U+292, U+2B9-2BA, U+2BC, U+2BE-2BF, U+2C7-2CC, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E08-1E09, U+1E0C-1E0F, U+1E14-1E17, U+1E1C-1E1D, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E2E-1E2F, U+1E36-1E37, U+1E3A-1E3B, U+1E42-1E49, U+1E4C-1E53, U+1E5A-1E5B, U+1E5E-1E69, U+1E6C-1E6F, U+1E78-1E7B, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A3-20A4, U+20A6-20A7, U+20A9, U+20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20BD, U+2113}
+@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:700;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215}
+@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:800;src:url(fonts/nunito-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20, U+A0, U+100-130, U+132, U+134-151, U+154-17E, U+181, U+18A, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1B3-1B4, U+1C4-1CE, U+1D4, U+1E5-1E7, U+1E9-1EB, U+1EF, U+1FA-21B, U+21F, U+226-228, U+22A-22D, U+230-233, U+237, U+253, U+257, U+259, U+292, U+2B9-2BA, U+2BC, U+2BE-2BF, U+2C7-2CC, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E08-1E09, U+1E0C-1E0F, U+1E14-1E17, U+1E1C-1E1D, U+1E20-1E21, U+1E24-1E25, U+1E2A-1E2B, U+1E2E-1E2F, U+1E36-1E37, U+1E3A-1E3B, U+1E42-1E49, U+1E4C-1E53, U+1E5A-1E5B, U+1E5E-1E69, U+1E6C-1E6F, U+1E78-1E7B, U+1E80-1E85, U+1E8E-1E8F, U+1E92-1E93, U+1E97, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A3-20A4, U+20A6-20A7, U+20A9, U+20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20BD, U+2113}
+@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:800;src:url(fonts/nunito-latin-800-normal.woff2) format('woff2');unicode-range:U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215}
 :root{color-scheme:light;--bg:#f6efe7;--ink:#4a3b5c;--ink2:#7a6b8c;--card:#fffaf2;--card2:#f1e6da;--line:rgba(74,59,92,.1);--teal:#7fdcc0;--tealD:#4fb89a;--coral:#ffa48e;--coralD:#e07f68;--sky:#a6d6f2;--skyD:#6faed8;--lav:#cbbaf0;--lavD:#9d88d6;--gold:#e8a93a;--butter:#ffd98a;--rose:#ff7d93;--sh:0 8px 22px rgba(90,60,110,.14);--plum:#fffaf2;--plum2:#f1e6da;--plum3:#f6ede2}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -30,12 +38,20 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(7
 .topbar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 10px;background:rgba(255,250,242,.92);position:sticky;top:0;z-index:2;box-shadow:0 4px 16px rgba(90,60,110,.08);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .topbar h2{font-size:28px;flex:1}
 .topbar button{min-width:44px;padding:0 12px;font-size:22px}
-.chip{display:inline-flex;align-items:center;gap:5px;background:var(--card);border-radius:999px;padding:4px 11px 4px 6px;font:700 16px Fredoka,sans-serif;box-shadow:0 2px 8px rgba(90,60,110,.1)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--card);border-radius:999px;padding:4px 11px 4px 6px;font:700 16px Fredoka,Nunito,sans-serif;box-shadow:0 2px 8px rgba(90,60,110,.1)}
 .chip svg{width:18px;height:18px;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#rotate{display:none;position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--ink);place-items:center;text-align:center;padding:24px}
+#rotate .ph{width:46px;height:78px;border:4px solid var(--tealD);border-radius:12px;margin:0 auto 18px;animation:rot 2.4s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(90deg)}60%,100%{transform:rotate(0)}}
+/* yatay tutulan telefon: oyun dikey tasarlandı (iOS uygulamasında ekran yönü zaten dikeye kilitli) */
+@media (orientation:landscape) and (max-height:520px){#rotate{display:grid}}
+/* kule penceresi düğmeleri: uzun İngilizce adlar dar ekranda sığsın */
+#pop .row button{min-width:0;padding-left:4px;padding-right:4px;font-size:clamp(11px,3.3vw,14px);letter-spacing:-.01em}
 </style>
 </head>
 <body>
+<div id="rotate" role="alert"><div><div class="ph"></div><h2 data-en="Turn your phone upright">Telefonu dikey çevir</h2><p data-en="Lampwick is played in portrait.">Lampwick dikey ekranda oynanır.</p></div></div>
 
 <!-- ============ BAŞLIK ============ -->
 <section id="title" class="screen scroll">
@@ -110,7 +126,7 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(7
 .lv button{background:rgba(255,255,255,.62);color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px 4px;min-height:66px;border:2px solid transparent;gap:1px;border-radius:16px;box-shadow:0 3px 0 rgba(74,59,92,.1)}
 .lv button.boss{border-color:rgba(255,125,147,.6);background:rgba(255,240,244,.75)}
 .lv button.next{border-color:var(--tealD);box-shadow:0 0 0 4px rgba(127,220,192,.45)}
-.lv b{font-family:Fredoka,sans-serif;font-size:22px;line-height:1}
+.lv b{font-family:Fredoka,Nunito,sans-serif;font-size:22px;line-height:1}
 .lv .st{font-size:13px;letter-spacing:0;color:var(--gold);letter-spacing:1px;line-height:1}
 .lv .st i{font-style:normal;opacity:.35;color:#b8a8a0}
 .lv small{font-size:13px;line-height:1.1;text-align:center;opacity:.9}
@@ -133,7 +149,7 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(7
 .pips{display:flex;gap:5px}.pips i{flex:1;height:8px;border-radius:4px;background:var(--card2)}.pips i.on{background:var(--teal)}
 .uc button{min-height:44px;font-weight:900}
 .uhead{text-align:center;padding:16px 16px 0;max-width:560px;margin:0 auto}
-.uhead b{font-family:Fredoka,sans-serif;font-size:48px;color:var(--tealD)}
+.uhead b{font-family:Fredoka,Nunito,sans-serif;font-size:48px;color:var(--tealD)}
 .uhead p{margin:4px 0 0;color:var(--ink2);font-size:14px}
 .ufoot{text-align:center;padding:8px 16px calc(env(safe-area-inset-bottom) + 24px)}
 .ufoot button{padding:0 18px;background:var(--card)}
@@ -168,7 +184,7 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(7
 .chip.stand{background:#ffe0e6;animation:pulse2 1s infinite}
 @keyframes pulse2{50%{box-shadow:0 0 0 4px rgba(255,125,147,.35)}}
 #memStrip{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:4px;background:rgba(255,250,242,.92);border-radius:14px;padding:5px 8px;min-height:36px;box-shadow:0 4px 12px rgba(90,60,110,.15);z-index:2}
-#memStrip .sh{font:600 13px Fredoka,sans-serif;color:var(--ink2);margin-right:2px}
+#memStrip .sh{font:600 13px Fredoka,Nunito,sans-serif;color:var(--ink2);margin-right:2px}
 #memStrip .el{position:relative;width:20px;height:20px;border-radius:50%;background:var(--c);display:grid;place-items:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
 #memStrip .el b{font:700 12px Fredoka,Nunito,sans-serif;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25)}
 #memStrip .el.blind{outline:2px dashed #4fb89a;outline-offset:1px}
@@ -212,14 +228,14 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(7
 #hud button{min-width:46px;padding:0 9px;background:var(--card);font-size:17px}
 #stage{flex:1;position:relative;overflow:hidden}
 #cv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
-#wavePrev{position:absolute;left:8px;top:8px;z-index:2;background:rgba(255,250,242,.9);color:var(--ink);box-shadow:0 4px 12px rgba(90,60,110,.15);border-radius:14px;font-family:Fredoka,sans-serif;padding:4px 10px 4px 8px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;pointer-events:none;max-width:calc(100% - 270px);min-width:96px;flex-wrap:wrap}
+#wavePrev{position:absolute;left:8px;top:8px;z-index:2;background:rgba(255,250,242,.9);color:var(--ink);box-shadow:0 4px 12px rgba(90,60,110,.15);border-radius:14px;font-family:Fredoka,Nunito,sans-serif;padding:4px 10px 4px 8px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;pointer-events:none;max-width:calc(100% - 270px);min-width:96px;flex-wrap:wrap}
 #wavePrev img{width:22px;height:22px}
 #wavePrev span{display:inline-flex;align-items:center;gap:1px}
 #bossBar{position:absolute;left:50%;transform:translateX(-50%);top:8px;width:min(80%,320px);background:rgba(255,250,242,.94);border-radius:18px;padding:5px 12px 8px;pointer-events:none;box-shadow:0 6px 16px rgba(90,60,110,.2)}
-#bossBar b{font-family:Fredoka,sans-serif;font-size:17px;display:block;text-align:center;line-height:1.2;color:#c0506a}
+#bossBar b{font-family:Fredoka,Nunito,sans-serif;font-size:17px;display:block;text-align:center;line-height:1.2;color:#c0506a}
 #bossBar div{height:9px;background:var(--card2);border-radius:5px;overflow:hidden}
 #bossBar i{display:block;height:100%;background:linear-gradient(90deg,#ff7d93,#ffb38a);width:100%;border-radius:5px}
-#banner{position:absolute;left:0;right:0;top:20%;text-align:center;font:700 clamp(30px,9vw,50px)/1.05 Fredoka,sans-serif;color:#fff;text-shadow:0 3px 0 #c0506a,0 8px 24px rgba(120,40,80,.35);pointer-events:none;opacity:0;transform:scale(.8);transition:.35s;padding:0 12px}
+#banner{position:absolute;left:0;right:0;top:20%;text-align:center;font:700 clamp(30px,9vw,50px)/1.05 Fredoka,Nunito,sans-serif;color:#fff;text-shadow:0 3px 0 #c0506a,0 8px 24px rgba(120,40,80,.35);pointer-events:none;opacity:0;transform:scale(.8);transition:.35s;padding:0 12px}
 #banner.on{opacity:1;transform:none}
 #toast{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;margin:0 auto;max-width:440px;background:rgba(255,250,242,.95);color:var(--ink);box-shadow:0 8px 22px rgba(90,60,110,.2);border-radius:18px;font-weight:700;padding:9px 14px;font-size:14px;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
 #toast.on{opacity:1}
@@ -253,7 +269,7 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(7
 .info{display:flex;gap:8px;align-items:center}
 .info canvas{width:46px;height:46px;flex:none}
 .info h3{font-size:20px}
-.info small{color:var(--tealD);font-family:Fredoka,sans-serif;font-size:15px;font-weight:600}
+.info small{color:var(--tealD);font-family:Fredoka,Nunito,sans-serif;font-size:15px;font-weight:600}
 .info p{margin:1px 0 0;font-size:13px;line-height:1.35;color:var(--ink2);font-weight:600}
 .info em{font-style:normal;color:#2f8a70}
 .up{background:var(--teal);color:#1f4a3e;box-shadow:0 4px 0 var(--tealD)}
@@ -290,7 +306,7 @@ button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 rgba(7
 #ov{position:fixed;inset:0;background:rgba(74,59,92,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:5;padding:16px;overflow-y:auto}
 .card{background:var(--card);border-radius:30px;padding:24px 18px;width:min(94vw,380px);text-align:center;box-shadow:0 20px 50px rgba(90,60,110,.3);max-height:calc(100dvh - 32px);overflow-y:auto}
 .card h2{font-size:38px}
-.card .sub{color:var(--tealD);font:600 15px Fredoka,sans-serif;margin-top:4px}
+.card .sub{color:var(--tealD);font:600 15px Fredoka,Nunito,sans-serif;margin-top:4px}
 .card p{color:var(--ink2);margin:8px 0 12px;font-weight:600}
 .card .st{font-size:48px;color:#ffc94a;letter-spacing:6px;line-height:1;text-shadow:0 3px 0 #e8a93a}
 .card .st i{font-style:normal;color:#eadfd2;text-shadow:none}

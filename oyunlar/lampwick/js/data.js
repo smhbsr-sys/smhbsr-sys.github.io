@@ -1,6 +1,7 @@
 /* Lampwick — oyun verileri (İngilizce karşılıklar js/i18n.js içinde) */
 var TD = (typeof window !== 'undefined' ? (window.TD = window.TD || {}) : (globalThis.TD = globalThis.TD || {}));
 (function (TD) {
+TD.VERSION = '1.1.1'; /* ürün sürümü: app/package.json ile aynı tutulur */
 TD.COLS = 9; TD.ROWS = 15;
 
 TD.BIOMES = [
@@ -148,7 +149,7 @@ TD.MEM_MUL = [1, 1.15, 1.35, 1.6];
 TD.ADAPT = {perLevel:.14, blind:.15, up:.32, down:.08, maxByWorld:[2,3,4,4,4]};
 
 TD.MODS = {
- fog:{name:'Sis', desc:'Kule menzilleri %10 kısa, düşmanlar %10 fazla altın düşürür.', from:8},
+ fog:{name:'Sis', desc:'Kule menzilleri %7 kısa, düşmanlar %10 fazla altın düşürür.', from:8},
  scarce:{name:'Kıtlık', desc:'Düşmanlar %20 az altın düşürür, başlangıç altını %60 fazla.', from:6},
  rush:{name:'Telaşlı Gölgeler', desc:'Düşmanlar %15 hızlı ama %15 fazla altın düşürür.', from:6},
  quick:{name:'Hızlı Öğrenen Gölge', desc:'Gölge her dalgada iki seviye uyum sağlar. Unutuş Çanı daha sık çalar.', from:25},
@@ -156,13 +157,13 @@ TD.MODS = {
  wings:{name:'Kanat Fırtınası', desc:'Dalgalarda uçanlar çoğunlukta, %10 fazla altın düşürürler.', from:11},
  iron:{name:'Demir Gece', desc:'Dalgalarda zırhlılar çoğunlukta.', from:7},
  bounty:{name:'Bereket', desc:'Sandıklar 2 kat altın verir, düşmanlar %10 dayanıklı.', from:6},
- arsenal:{name:'Kısıtlı Cephanelik', desc:'Yalnızca 4 kule türü kullanılabilir, başlangıç altını %20 fazla.', from:26},
+ arsenal:{name:'Kısıtlı Cephanelik', desc:'Yalnızca 4 saldırı kulesi türü kullanılabilir, başlangıç altını %30 fazla.', from:26},
  veteran:{name:'Usta Gölge', desc:'Gölge iki elementi baştan biliyor, başlangıç altını %15 fazla.', from:16},
  amnesia:{name:'Unutkan Kuleler', desc:'Kuleler yarı hızda öğrenir, Gölge de daha zor uyum sağlar.', from:12}
 };
 TD.MISSIONS = {
  master:{name:'Usta Avcı', desc:'Bir kuleyi herhangi bir ailede Usta Avcı yap.', from:2},
- veteran3:{name:'Gaziler', desc:'Üç kuleyi bir ailede Uzman yap.', from:4},
+ veteran3:{name:'Gaziler', desc:'Üç kuleyi herhangi bir ailede Uzman yap.', from:4},
  diverse:{name:'Çok Renkli', desc:'Aynı anda 4 farklı elementten kule bulundur.', from:9},
  cap:{name:'Sırrını Sakla', desc:'Gölgenin hiçbir elementte 3. seviyeye ulaşmasına izin verme.', from:21},
  streak5:{name:'Kusursuz Seri', desc:'Üst üste 5 kusursuz dalga yakala.', from:2},
@@ -307,6 +308,9 @@ TD.LEVELS = [];
     const terrain = makeTerrain(L, paths, TD.rng(L * 3301 + 7));
     TD.LEVELS.push({name, nk, paths, mods, mission, w, k, seed: Math.floor(R() * 1e9), terrain});
   }
+  /* Birlikte çok sert olan kural çiftleri: ikinci kural kaldırılır. Haritalar ve diğer bölümler değişmez (rastgele sayı çekilmez). */
+  const HARD = [['arsenal', 'amnesia'], ['amnesia', 'wings'], ['arsenal', 'cramped']];
+  for (const lv of TD.LEVELS) if (HARD.some(([a, b]) => lv.mods.includes(a) && lv.mods.includes(b))) lv.mods = lv.mods.slice(0, 1);
 })();
 if (TD.applyLang) TD.applyLang();
 

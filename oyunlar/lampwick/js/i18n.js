@@ -22,10 +22,10 @@ const EN = {
     ['Shadow Realm', 'The last lantern burns here.']
   ],
   towers: {
-    thorn: ['Thorn Tower', 'Thorn', 'Fast and cheap. Hits flyers too.', [['Sharpshooter', 'Huge range, 25% chance of a triple critical hit.'], ['Thorn Rain', 'Fires at 3 different enemies at once.']]],
+    thorn: ['Thorn Tower', 'Thorn', 'Fast and cheap. Hits flyers too.', [['Sniper', 'Huge range, 25% chance of a triple critical hit.'], ['Thorn Rain', 'Fires at 3 different enemies at once.']]],
     mortar: ['Mortar', 'Mortar', 'Area damage that pierces armor. Cannot hit flyers.', [['Doom Cannon', 'Huge blast that burns the ground for 3 seconds.'], ['Shrapnel', 'Every shot rains 3 small bombs.']]],
     frost: ['Frost Crystal', 'Frost', 'Slows the small area it hits.', [['Glacier Heart', 'Every 4th shot freezes enemies for 1.5 s.'], ['Rime Mist', 'Constantly slows everyone in range and melts 15% of their armor.']]],
-    storm: ['Storm Spire', 'Storm', 'Lightning jumps from enemy to enemy.', [['Thunderclap', 'Stuns what it hits for 0.6 s.'], ['Plasma Coil', 'Jumps to 9 targets with almost no damage loss.']]],
+    storm: ['Storm Spire', 'Storm', 'Lightning jumps from enemy to enemy.', [['Thunder Clap', 'Stuns what it hits for 0.6 s.'], ['Plasma Coil', 'Jumps to 9 targets with almost no damage loss.']]],
     totem: ['Lantern Totem', 'Totem', 'Boosts the damage of nearby towers and reveals invisible enemies.', [['Golden Lamp', '+3 gold for each enemy that dies in range, +30 gold each wave.'], ['War Drum', 'Nearby towers fire 25% faster.']]],
     sun: ['Sun Mirror', 'Sun', 'Its beam grows up to 3× while it stays focused. A boss hunter.', [['Prism', 'Splits the beam across 3 targets.'], ['Searing Mirror', 'Grows up to 4×, ignores armor and burns.']]],
     poison: ['Venom Hive', 'Venom', 'Area poison. Strong against healers and shielded enemies.', [['Plague Hive', 'A poisoned enemy that dies spreads the poison around it.'], ['Acid Hive', 'Poison melts 30% of armor.']]]
@@ -77,7 +77,7 @@ const EN = {
   },
   memNames: ['Learning', 'Familiar', 'Expert', 'Master Hunter'],
   mods: {
-    fog: ['Fog', 'Tower range is 10% shorter, enemies drop 10% more gold.'],
+    fog: ['Fog', 'Tower range is 7% shorter, enemies drop 10% more gold.'],
     scarce: ['Scarcity', 'Enemies drop 20% less gold, starting gold is 60% higher.'],
     rush: ['Restless Shadows', 'Enemies are 15% faster but drop 15% more gold.'],
     quick: ['Quick-Learning Shadow', 'The Shadow adapts two levels each wave. The Bell of Forgetting rings more often.'],
@@ -85,13 +85,13 @@ const EN = {
     wings: ['Wing Storm', 'Flyers dominate the waves and drop 10% more gold.'],
     iron: ['Iron Night', 'Armored enemies dominate the waves.'],
     bounty: ['Plenty', 'Chests give double gold, enemies are 10% tougher.'],
-    arsenal: ['Limited Arsenal', 'Only 4 tower types can be used, starting gold is 20% higher.'],
+    arsenal: ['Limited Arsenal', 'Only 4 attack tower types can be used, starting gold is 30% higher.'],
     veteran: ['Veteran Shadow', 'The Shadow knows two elements from the start, starting gold is 15% higher.'],
     amnesia: ['Forgetful Towers', 'Towers learn at half speed, and the Shadow adapts more slowly too.']
   },
   missions: {
     master: ['Master Hunter', 'Make one tower a Master Hunter in any family.'],
-    veteran3: ['Veterans', 'Make three towers Expert in one family.'],
+    veteran3: ['Veterans', 'Make three towers Expert, in any family.'],
     diverse: ['Many Colors', 'Have towers of 4 different elements at the same time.'],
     cap: ['Keep Your Secret', 'Do not let the Shadow reach level 3 in any element.'],
     streak5: ['Flawless Run', 'Get 5 flawless waves in a row.'],
