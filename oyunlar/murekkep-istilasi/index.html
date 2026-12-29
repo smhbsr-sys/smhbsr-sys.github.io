@@ -378,7 +378,8 @@ const fmt=n=>Math.round(n).toLocaleString('tr-TR');
 document.getElementById('secs').innerHTML=SECT.map((s,i)=>`<div style="background:linear-gradient(140deg,${s.neb[0]},${s.g[1]} 70%)"><b>${i+1}</b>${s.n}</div>`).join('');
 
 /* ---------- canvas boyutu ---------- */
-function fit(){const r=cv.getBoundingClientRect(),d=Math.min(LOWQ?1.25:2,devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d))}
+/* iPad gibi büyük ekranlarda çizilen piksel sayısı sınırlanır; iPhone'da sınır devreye girmez */
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(LOWQ?1.25:2,devicePixelRatio||1,Math.sqrt((LOWQ?1.2e6:2.2e6)/Math.max(1,r.width*r.height)));cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d))}
 const ro=new ResizeObserver(fit);ro.observe(cv);fit();
 
 /* ---------- parıltı ---------- */
@@ -1248,7 +1249,7 @@ function map(){S=null;paused=false;rollMissions();unlSync();const mr=misReady();
       h+=`<button class="${cls}" ${open?`data-a="go" data-l="${L}"`:'disabled'} aria-label="Bölüm ${L+1}${sv?', '+sv+' yıldız':''}${lm.length?', kural: '+lm.map(m=>DMODS[m].n).join(' ve '):''}" title="${lm.map(m=>DMODS[m].n).join(' + ')}"><span>${L+1}</span>${lm[0]==='gold'?'<small class="gb">Bonus</small>':lm.length?'<i class="mdot"></i>':''}${open&&sv?starsHtml(sv):''}${i===9?'<small>Boss</small>':''}</button>`}
     h+='</div></section>'}}
   show('<div class="map">'+h+'</div>',true);
-  const cur=document.getElementById('sec'+Math.floor(P.un/10));ov.scrollTop=cur?Math.max(0,cur.offsetTop-70):0;
+  const cur=document.getElementById('sec'+Math.floor(P.un/10));/* ilk sektörlerde menü düğmeleri (Hangar, Ayarlar) görünür kalsın */ov.scrollTop=cur&&P.un>=20?Math.max(0,cur.offsetTop-70):0;
   if(dailyAvail()&&!map.dd){map.dd=1;setTimeout(()=>{if(!S&&!ov.hidden)daily()},350)}}
 function daily(){const y=today(new Date(Date.now()-864e5)),nx=P.daily.last===y?P.daily.streak%7+1:1,mul=1+Math.floor(P.un/50)*.6;
   show(`<h2>Günlük ödül</h2><p>Her gün gel, ödül büyüsün. Bir gün kaçırırsan seri baştan başlar.</p>
