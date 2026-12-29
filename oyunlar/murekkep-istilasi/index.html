@@ -66,6 +66,7 @@ html.app header,html.app aside{display:none}html.app main{display:block;max-widt
 html.app .box{width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border-radius:0;box-shadow:none;background:#07031c;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 html.app .scr{border-radius:0}html.app #ov{--py:18px;--px:14px}html.app .tb{bottom:64px}
 .tb{position:absolute;right:10px;bottom:62px;display:flex;flex-direction:column;gap:8px}
+.lnks{gap:4px 14px;margin-top:6px}.lnks a{color:#7df9ff;font-weight:700;font-size:14px;padding:12px 4px;text-decoration:underline;text-underline-offset:3px}
 .tb{pointer-events:none}.tb button{pointer-events:auto}.tb,.tb button{touch-action:none}
 .tb button{width:52px;height:52px;border-radius:50%;border:2px solid #ffffff50;background:#ffffff1c;color:#fff;font-weight:800;font-size:12px;line-height:1.1;backdrop-filter:blur(3px)}
 .tb button[hidden]{display:none}
@@ -1820,21 +1821,26 @@ const AN={log(e,p){const o={e,t:Date.now(),...(p||{})};try{const a=JSON.parse(lo
 /* titreşim */
 function buzz(k){if(!SET.hap)return;try{if(CAPP.Haptics){CAPP.Haptics.impact({style:k==='h'?'HEAVY':k==='m'?'MEDIUM':'LIGHT'});return}}catch(e){}try{navigator.vibrate&&navigator.vibrate(k==='h'?60:k==='m'?30:12)}catch(e){}}
 /* ödüllü reklam: yalnızca oyuncu isterse; günde en fazla CFG.dailyAds */
-const ADS={busy:false,native:!!CAPP.AdMob,inited:false,consent:true,privOpt:false,
+const ADS={busy:false,native:!!CAPP.AdMob,inited:false,consent:true,privOpt:false,ready:false,readyT:0,loading:false,tries:0,
   left(){const d=today();if(!P.ads||P.ads.day!==d)P.ads={day:d,n:0,tp:0};return Math.max(0,CFG.dailyAds-P.ads.n)},
-  ok(){return !this.busy&&this.consent&&this.left()>0},
+  /* reklam düğmesi yalnızca gösterilecek reklam gerçekten hazırsa çıkar (yüklenen reklam 1 saatte eskir) */
+  fresh(){return this.ready&&Date.now()-this.readyT<33e5},
+  ok(){return !this.busy&&this.consent&&this.left()>0&&(!this.native||this.fresh())},
   /* Google UMP: AB/İngiltere/İsviçre ve gerekli bölgelerde reklamdan önce onay formu. Form gerekmiyorsa hiçbir şey görünmez. */
   async init(){if(!this.native||this.inited)return;this.inited=true;
     try{let c=await CAPP.AdMob.requestConsentInfo({tagForUnderAgeOfConsent:false});
       if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')c=await CAPP.AdMob.showConsentForm();
       this.consent=!c||c.canRequestAds!==false;this.privOpt=!!(c&&c.privacyOptionsRequirementStatus==='REQUIRED');AN.log('ad_consent',{s:c&&c.status,ok:this.consent?1:0})}catch(e){this.consent=true}
     if(!this.consent)return;
-    try{await CAPP.AdMob.initialize({initializeForTesting:!!CFG.ads.test});this.prep()}catch(e){}},
+    try{await CAPP.AdMob.initialize({initializeForTesting:!!CFG.ads.test,maxAdContentRating:'General',tagForUnderAgeOfConsent:false});this.prep()}catch(e){}},
   async privacy(){if(!this.native)return;try{await CAPP.AdMob.showPrivacyOptionsForm();const c=await CAPP.AdMob.requestConsentInfo({tagForUnderAgeOfConsent:false});this.consent=!c||c.canRequestAds!==false;if(this.consent&&!this.ready){this.inited=false;this.init()}}catch(e){}},
-  async prep(){if(!this.native)return;try{const id=(window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android')?CFG.ads.android:CFG.ads.ios;await CAPP.AdMob.prepareRewardVideoAd({adId:id,isTesting:!!CFG.ads.test,npa:true});this.ready=true}catch(e){this.ready=false}},
+  async prep(){if(!this.native||!this.inited||!this.consent||this.busy||this.loading||this.fresh())return;this.loading=true;try{const id=(window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==='android')?CFG.ads.android:CFG.ads.ios;await CAPP.AdMob.prepareRewardVideoAd({adId:id,isTesting:!!CFG.ads.test,npa:true});this.ready=true;this.readyT=Date.now();this.tries=0}catch(e){this.ready=false;clearTimeout(this.rt);this.rt=setTimeout(()=>this.prep(),Math.min(300,30*2**this.tries++)*1e3)}this.loading=false},
   async show(pl){if(!this.ok())return false;this.busy=true;let got=false;const wasSnd=sndEl.checked;sndEl.checked=false;try{if(ac)ac.suspend()}catch(e){}
-    try{if(this.native){if(!this.ready)await this.prep();const r=await CAPP.AdMob.showRewardVideoAd();got=!!r;this.ready=false;this.prep()}else got=await adSim()}catch(e){got=false}
-    this.busy=false;sndEl.checked=wasSnd;try{if(ac)ac.resume()}catch(e){}
+    try{if(this.native){/* ödül reklam bitince gelir ama reklam ekranı hâlâ açıktır: oyuna ancak kapanınca dönülür */
+      let shut;const closed=new Promise(r=>shut=r),hs=[];for(const n of ['onRewardedVideoAdDismissed','onRewardedVideoAdFailedToShow'])try{hs.push(await CAPP.AdMob.addListener(n,()=>shut()))}catch(e){}
+      try{got=!!await CAPP.AdMob.showRewardVideoAd();if(got&&hs.length)await Promise.race([closed,new Promise(r=>setTimeout(r,18e4))])}finally{this.ready=false;for(const h of hs)try{h.remove()}catch(e){}}
+    }else got=await adSim()}catch(e){if(!/CANCELLED/.test(e&&e.code||''))toast('Reklam açılamadı','Birazdan tekrar deneyebilirsin.')}
+    this.busy=false;if(this.native)this.prep();sndEl.checked=wasSnd;try{if(ac)ac.resume()}catch(e){}
     if(got){P.ads.n++;saveP();AN.log('ad_reward',{pl})}else AN.log('ad_fail',{pl});return got}};
 function adSim(){return new Promise(res=>{const d=document.createElement('div');d.className='adsim';d.innerHTML=`<div><small>Reklam alanı · deneme sürümü</small><b>Burada mağaza sürümünde kısa bir video reklam oynar.</b><i><em></em></i><button class="btn alt" disabled>Ödül 3 sn sonra</button></div>`;
   document.querySelector('.scr').appendChild(d);const b=d.querySelector('button'),bar=d.querySelector('em');let t=3;bar.style.width='0%';requestAnimationFrame(()=>{bar.style.transition='width 3s linear';bar.style.width='100%'});
@@ -1859,7 +1865,8 @@ function settings(back){paused=paused;const row=(k,n,d)=>`<div class="up"><div><
   ${CAPP.LocalNotifications?row('notif','Hatırlatma','Günlük ödül hazır olunca günde en fazla bir bildirim'):''}
   <div class="up"><div><b>Grafik</b><span>${SET.q==='auto'?'Otomatik'+(QA.low?' · düşük güç devrede':''):SET.q==='low'?'Düşük güç: daha az efekt, daha akıcı':'Yüksek: bütün efektler'}</span></div><button class="buy eq" data-a="setq">${SET.q==='auto'?'Otomatik':SET.q==='low'?'Düşük':'Yüksek'}</button></div></div>
   ${ADS.privOpt?'<div class="ups"><div class="up"><div><b>Reklam gizlilik seçenekleri</b><span>Reklam onayını gözden geçir ya da değiştir</span></div><button class="buy eq" data-a="adpriv">Aç</button></div></div>':''}
-  <p class="st">Reklamlar yalnızca sen bir ödül için izlemek istediğinde açılır; oyunun ortasında reklam çıkmaz. Bugün izleyebileceğin: ${ADS.left()}.</p>
+  <p class="st">Reklamlar yalnızca sen bir ödül için izlemek istediğinde açılır; oyunun ortasında reklam çıkmaz. Kişiselleştirilmez: seçilirken yalnızca oyunun türü, dil ve yaklaşık konum gibi genel bilgiler kullanılır. Bugün izleyebileceğin: ${ADS.left()}.</p>
+  <div class="row lnks"><a href="${SHARE_URL}gizlilik.html" target="_blank" rel="noopener">Gizlilik politikası</a><a href="${SHARE_URL}destek.html" target="_blank" rel="noopener">Destek</a><a href="${SHARE_URL}destek.html#reklam" target="_blank" rel="noopener">Uygunsuz reklam bildir</a></div>
   <p class="st">Sürüm ${VER}</p>
   <div class="row" style="margin-top:14px"><button class="btn primary" data-a="setback">Geri</button></div>`,true)}
 function appAct(a,el){
@@ -2232,7 +2239,7 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{K[e.code]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;ptr.down=false;tch=null});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&!S.over&&!paused&&S.mode==='play')pause(true);try{if(ac)ac.suspend()}catch(e){}AN.log('session_end',{un:P.un});notifPlan()}else{try{if(ac&&!ADS.busy)ac.resume()}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&!S.over&&!paused&&S.mode==='play')pause(true);try{if(ac)ac.suspend()}catch(e){}AN.log('session_end',{un:P.un});notifPlan()}else{ADS.prep();try{if(ac&&!ADS.busy)ac.resume()}catch(e){}}});
 
 /* ---------- açılış ---------- */
 for(const [el,k] of [[sndEl,'snd'],[autoEl,'auto'],[ghostEl,'ghost']])el.addEventListener('change',()=>{SET[k]=el.checked?1:0;setSave()});
